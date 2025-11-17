@@ -14,6 +14,20 @@
 [Hyperparameter Interactions](Hyperparameter-Interactions)
 
 # 🧪 Experiment Setup
-[Environment & Algorithms](Environment-&-Algorithms)  
+[Environment & Algorithms](Environment-&-Algorithms)
+
+## 🌍 Environments
+[CartPole-v1](CartPole-v1)  
+[LunarLander-v3](LunarLander-v3)  
+[LunarLanderContinuous-v3](LunarLanderContinuous-v3)  
+[Hopper-v4](Hopper-v4)
+
+## 🤖 Algorithms
+[PPO](PPO)  
+[A2C](A2C)  
+[Algorithm Comparison](Algorithm-Comparison)
+
+# 🔧 Configuration
 [Training Configuration](Training-Configuration)  
 [Evaluation Method](Evaluation-Method)
+
