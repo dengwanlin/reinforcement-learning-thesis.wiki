@@ -13,7 +13,7 @@ Its core innovation is the clipped surrogate objective, designed to stabilize po
 🔢 Objective Function
 
 PPO maximizes:
-<img width="679" height="190" alt="image" src="https://github.com/user-attachments/assets/277f07c1-0854-42fe-ac39-bc11db746bee" />
+<img width="679" height="190" alt="image" src="https://github.com/user-attachments/assets/277f07c1-0854-42fe-ac39-bc11db746bee" /> <br>
 ⚙️ Key Hyperparameters
 
 Below are the most important hyperparameters and how they affect performance (very relevant for your study):
