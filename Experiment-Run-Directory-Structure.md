@@ -327,8 +327,42 @@ Plain-text SB3 logs.
 
 # 🧪 6. Evaluation Logs
 
-## `eval/evaluations.npz`
-EvalCallback results.
+## 📦 `eval/evaluations.npz` — Aggregated Evaluation Results
+
+`eval/evaluations.npz` stores the full history of evaluation results collected during training  
+via Stable-Baselines3’s `EvalCallback`.
+
+It contains three NumPy arrays:
+
+- `timesteps` — 1D array of shape `(N,)`  
+  - Each entry is the training step at which an evaluation was performed  
+  - e.g. `20000, 40000, 60000, ..., 3000000`
+
+- `results` — 2D array of shape `(N, n_eval_episodes)`  
+  - `results[i, j]` is the return of the *j*-th evaluation episode  
+    at evaluation index *i* (i.e. at `timesteps[i]`)
+
+- `ep_lengths` — 2D array of shape `(N, n_eval_episodes)`  
+  - `ep_lengths[i, j]` is the episode length (number of steps)  
+    of the *j*-th evaluation episode at evaluation index *i*
+
+These arrays together give a complete picture of how evaluation performance evolves over time.
+
+### 🧪 Example structure (from this project)
+
+```python
+import numpy as np
+
+data = np.load("evaluations.npz")
+
+timesteps = data["timesteps"]   # shape: (N,)
+results   = data["results"]     # shape: (N, n_eval_episodes)
+ep_lens   = data["ep_lengths"]  # shape: (N, n_eval_episodes)
+
+print("timesteps:", timesteps.shape)
+print("results:  ", results.shape)
+print("ep_lens:  ", ep_lens.shape)
+
 
 ## `eval/monitor.csv` / `eval/vecmonitor.csv`
 Episode logs from deterministic evaluation.
