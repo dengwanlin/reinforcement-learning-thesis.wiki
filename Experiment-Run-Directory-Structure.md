@@ -109,219 +109,116 @@ hyperparams_parsed:
 
 `config.yml` records:
 
-- **Environment**  
-  - `env_id`: Hopper-v4  
-  - `normalize`: whether observation normalization is applied  
-
-- **Algorithm**  
-  - `algo`: a2c  
-  - `device`: CPU/GPU selection  
-
-- **Execution Metadata**  
-  - `seed`, `timestamp`, `pid`, `runner`  
-  - `n_timesteps`: total training time  
-  - `eval_freq`, `eval_episodes`  
-  - `save_freq`: checkpoint frequency  
-
-- **Hyperparameters**  
-  - `hyperparams_raw`: original raw inputs from command-line or queue  
-  - `hyperparams_parsed`: fully parsed values used by Stable-Baselines3  
-    (e.g., converting strings → dicts, applying correct types)
+- **Environment** (`env_id`, `normalize`)  
+- **Algorithm** (`algo`, `device`)  
+- **Execution Metadata** (`seed`, `timestamp`, `pid`, `runner`)  
+- **Training Setup** (`n_timesteps`, `eval_freq`, `save_freq`)  
+- **Hyperparameters** (raw + parsed versions)
 
 ### ✔ Why is this file important?
 
-- Ensures **full reproducibility** of experiments  
-- Enables **hyperparameter analysis** (single & interaction effects)  
-- Provides exact **training and evaluation configuration**  
-- Connects the run directory with the experiment queue system  
-
-
+- Ensures reproducibility  
+- Enables hyperparameter analysis  
+- Stores all metadata required for analysis  
+- Connects to the queue-based experiment system  
 
 ---
 
 # 🤖 4. Model Files
 
-## `Hopper-v4.zip`
-Final saved model.
+## `Hopper-v4.zip`  
+Final saved model at end of training.
 
-## `best/best_model.zip`
-Best-performing model based on evaluation reward.
+## `best/best_model.zip`  
+Best model found based on evaluation reward.
 
-## `ckpt/model_XXX_steps.zip`
+## `ckpt/model_XXX_steps.zip`  
 Periodic checkpoints used for:
 
-- learning dynamics  
-- post-peak behavior  
-- recovery  
+- Learning dynamics  
+- Post-peak behavior  
+- Recovery from interruptions  
 
 ---
 
-## 📊 `progress.csv` — Aggregated Training Log (SB3 + Custom Runner)
+# 📊 5. Training Logs
 
-`progress.csv` contains aggregated training statistics recorded periodically during training.  
-These values are used to plot learning curves and analyze optimization behavior.
+## 📊 `progress.csv` — Aggregated Training Log
 
-Below is the full list of columns exactly as produced by this project:
+`progress.csv` contains aggregated training statistics recorded periodically during training.
 
-```
-| Column                   | Meaning                                                                 |
-|--------------------------|-------------------------------------------------------------------------|
-| train/n_updates          | Number of gradient updates performed so far                             |
-| train/std                | Action standard deviation (SDE exploration noise)                        |
-| rollout/ep_rew_mean      | Mean episode reward during training (stochastic policy)                  |
-| rollout/ep_len_mean      | Mean episode length during training                                      |
-| train/learning_rate      | Current learning rate                                                    |
-| time/iterations          | Training loop iteration counter                                          |
-| train/policy_loss        | Policy gradient loss                                                     |
-| time/time_elapsed        | Wall-clock time elapsed (seconds)                                        |
-| train/entropy_loss       | Policy entropy (exploration level)                                       |
-| time/fps                 | Training speed (frames per second)                                       |
-| time/total_timesteps     | Total environment steps (X-axis for learning curve)                      |
-| train/value_loss         | Value function (critic) loss                                             |
-| train/explained_variance | Quality of critic prediction (0 to 1, higher is better)                  |
-| eval/mean_ep_length      | Episode length during evaluation (deterministic policy)                  |
-| eval/mean_reward         | Reward during evaluation (deterministic policy)                          |
-```
+### Columns
 
-### 🧠 Notes
+| Column                   | Meaning |
+|--------------------------|---------|
+| train/n_updates          | Number of gradient updates performed so far |
+| train/std                | Action standard deviation (SDE exploration noise) |
+| rollout/ep_rew_mean      | Mean episode reward during training (stochastic policy) |
+| rollout/ep_len_mean      | Mean episode length during training |
+| train/learning_rate      | Current learning rate |
+| time/iterations          | Training loop iteration |
+| train/policy_loss        | Policy gradient loss |
+| time/time_elapsed        | Wall-clock time elapsed (seconds) |
+| train/entropy_loss       | Policy entropy |
+| time/fps                 | Training speed (frames per second) |
+| time/total_timesteps     | Total environment steps (X-axis for curves) |
+| train/value_loss         | Value loss |
+| train/explained_variance | Critic prediction quality (0–1) |
+| eval/mean_ep_length      | Episode length during evaluation |
+| eval/mean_reward         | Evaluation reward (deterministic policy) |
 
-- **rollout/ep_rew_mean** uses *stochastic policy* (training time, exploration enabled)  
-- **eval/mean_reward** uses *deterministic policy* (true performance measurement) 
-
-📌 Primary file for learning curves.
+📌 Primary file for learning curve plots.
 
 ---
 
 ## 📄 `monitor.csv` — Raw Episode-Level Training Log
 
-`monitor.csv` records **every training episode** produced by the environment’s Monitor wrapper.  
-It provides raw, unsmoothed episode data useful for analyzing:
-
-- episode-level variance  
-- stability of agent behavior  
-- early training instability  
-- real-time training noise  
-
-### 📌 Example (`monitor.csv`)
+### Example
 
 ```
 #{"t_start": 1762535568.854549, "env_id": "Hopper-v4"}
 r,l,t
 5.893125,10,1.223893
 3.562257,8,1.229326
-2.599203,7,1.234071
-9.64897,16,1.244704
+...
 ```
 
-### 🧩 Column Meaning
+### Meaning
 
 | Column | Meaning |
 |--------|---------|
-| **r** | Episode return (sum of rewards in the episode) |
-| **l** | Episode length (number of environment steps) |
-| **t** | Wall-clock time (seconds since the start of training) |
+| **r** | Episode return |
+| **l** | Episode length |
+| **t** | Wall-clock time since start |
 
-### 📝 Metadata
+Used to analyze:
 
-The first line:
-
-```
-#{"t_start": 1762535568.854549, "env_id": "Hopper-v4"}
-```
-
-Contains:
-
-- `t_start` — Unix timestamp marking when training began  
-- `env_id` — environment name (e.g., Hopper-v4)
-
-This metadata is automatically generated by Gym’s Monitor wrapper.
-
-### 🎯 When to Use `monitor.csv`
-
-- To analyze **raw reward curves** (high variance)  
-- To study **early-stage behavior**  
-- To compare **episode stability** across seeds  
-- To measure **intra-run variance**  
-- To detect **environment resets or crashes**
-
-⚠️ **Do not use `monitor.csv` for clean learning curves**  
-→ Use `progress.csv` for aggregated, smooth reward curves.
-
-
-
-## 📄 `vecmonitor.csv` — Episode Logs for Vectorized Environments (VecEnv)
-
-`vecmonitor.csv` records **episode-level results from every parallel environment** when using a vectorized environment (VecEnv), such as `SubprocVecEnv` or `DummyVecEnv`.
-
-Unlike `monitor.csv` (which only records from a single environment),  
-`vecmonitor.csv` captures **all environments running in parallel**, making it essential for:
-
-- studying multi-environment training variance  
-- analyzing per-environment performance differences  
-- debugging parallel rollout behavior  
-- more accurate episode-level statistics  
+- Episode-level variance  
+- Early instability  
+- Intra-run variance  
+- Environment resets or crashes  
 
 ---
 
-### 📌 Example (`vecmonitor.csv`)
+## 📄 `vecmonitor.csv` — Training Logs for Vectorized Environments
+
+### Example
 
 ```
 #{"t_start": 1762535568.8609567, "env_id": "None"}
 r,l,t
 53.642788,30,17.068829
 49.869637,28,17.084689
-121.98124,66,17.121799
-53.78096,30,17.138408
-122.553276,66,17.17468
-116.749214,64,17.210019
+...
 ```
 
----
-
-### 🧩 Column Meaning
-
-| Column | Meaning |
-|--------|---------|
-| **r** | Episode return from this specific parallel environment |
-| **l** | Episode length (steps) |
-| **t** | Wall-clock time since training start (seconds) |
+Captures logs from all parallel workers in `VecEnv`.
 
 ---
-
-### 📝 Metadata Line
-
-The first line:
-
-```
-#{"t_start": 1762535568.8609567, "env_id": "None"}
-```
-
-Contains:
-
-- `t_start` — Unix timestamp (start of training)  
-- `env_id` — may be `"None"` because VecEnv wraps multiple underlying envs  
-
----
-
-### 🎯 When to Use `vecmonitor.csv`
-
-Use this file when:
-
-- training with **multiple environments in parallel**  
-- analyzing **episode variance across workers**  
-- debugging rollouts with SDE or exploration noise  
-- verifying whether some environments perform better/worse  
-- computing **per-env reward statistics**
-
-`vecmonitor.csv` gives a deeper look into agent behavior under vectorization.
-
-⚠️ **Not recommended for learning curves**  
-→ use `progress.csv` instead.
-
-
 
 ## `log/progress.log`
-Plain-text SB3 logs.
+
+Plain-text SB3 logs used for debugging.
 
 ---
 
@@ -329,187 +226,71 @@ Plain-text SB3 logs.
 
 ## 📦 `eval/evaluations.npz` — Aggregated Evaluation Results
 
-`eval/evaluations.npz` stores the full history of evaluation results collected during training  
-via Stable-Baselines3’s `EvalCallback`.
+Contains:
 
-It contains three NumPy arrays:
+- `timesteps` — array of evaluation points  
+- `results` — evaluation returns per episode  
+- `ep_lengths` — episode lengths per episode  
 
-- `timesteps` — 1D array of shape `(N,)`  
-  - Each entry is the training step at which an evaluation was performed  
-  - e.g. `20000, 40000, 60000, ..., 3000000`
-
-- `results` — 2D array of shape `(N, n_eval_episodes)`  
-  - `results[i, j]` is the return of the *j*-th evaluation episode  
-    at evaluation index *i* (i.e. at `timesteps[i]`)
-
-- `ep_lengths` — 2D array of shape `(N, n_eval_episodes)`  
-  - `ep_lengths[i, j]` is the episode length (number of steps)  
-    of the *j*-th evaluation episode at evaluation index *i*
-
-These arrays together give a complete picture of how evaluation performance evolves over time.
-
-### 🧪 Example structure (from this project)
+### Example structure
 
 ```python
 import numpy as np
 
 data = np.load("evaluations.npz")
 
-timesteps = data["timesteps"]   # shape: (N,)
-results   = data["results"]     # shape: (N, n_eval_episodes)
-ep_lens   = data["ep_lengths"]  # shape: (N, n_eval_episodes)
+timesteps = data["timesteps"]
+results   = data["results"]
+ep_lens   = data["ep_lengths"]
 
-print("timesteps:", timesteps.shape)
-print("results:  ", results.shape)
-print("ep_lens:  ", ep_lens.shape)
+print(timesteps.shape, results.shape, ep_lens.shape)
+```
 
+Used for:
 
-## `eval/monitor.csv` / `eval/vecmonitor.csv`
-Episode logs from deterministic evaluation.
-## 📄 `eval/monitor.csv` — Episode-Level Evaluation Log
-
-`eval/monitor.csv` records **episode-level results during evaluation**.  
-Unlike `monitor.csv`, which logs training episodes (with exploration),  
-this file contains episodes generated by the **evaluation policy**, typically:
-
-- deterministic  
-- without extra exploration noise  
-- used to measure the *true performance* of the current policy  
+- Evaluation curves  
+- Mean ± std analysis  
+- Seed comparison  
 
 ---
 
-### 📌 Example (`eval/monitor.csv`)
+## 📄 `eval/monitor.csv`
+
+Deterministic evaluation episodes (single env).
+
+### Example
 
 ```
 #{"t_start": 1762535568.8604102, "env_id": "Hopper-v4"}
 r,l,t
 53.642791,30,17.069192
-49.869639,28,17.085082
-121.98125,66,17.122173
-53.780963,30,17.138808
-122.553279,66,17.175046
+...
 ```
 
 ---
 
-### 🧩 Column Meaning
+## 📄 `eval/vecmonitor.csv`
 
-| Column | Meaning |
-|--------|---------|
-| **r** | Episode return during evaluation (sum of rewards in that eval episode) |
-| **l** | Episode length (number of steps in the eval episode) |
-| **t** | Wall-clock time in seconds since training started |
+Deterministic evaluation episodes (vectorized env).
 
----
-
-### 📝 Metadata Line
-
-The first line:
-
-```
-#{"t_start": 1762535568.8604102, "env_id": "Hopper-v4"}
-```
-
-Contains:
-
-- `t_start` — Unix timestamp marking when the overall run started  
-- `env_id` — the environment being evaluated (here: `Hopper-v4`)  
-
-This is generated by Gym’s Monitor wrapper in evaluation mode.
-
----
-
-### 🎯 When to Use `eval/monitor.csv`
-
-Use this file when you want to:
-
-- analyze **per-episode evaluation performance**  
-- compare **eval reward distribution** across seeds or hyperparameters  
-- check **stability of the final policy** (episode returns shouldn’t collapse)  
-- study **variance during evaluation**, separate from training noise  
-
-📌 For *aggregated* evaluation curves over time (timesteps vs eval reward),  
-prefer using `eval/evaluations.npz` or the `eval/mean_reward` column in `progress.csv`.
-
-## 📄 `eval/vecmonitor.csv` — Evaluation Logs for Vectorized Environments (VecEnv)
-
-`eval/vecmonitor.csv` records **episode-level evaluation results from each parallel environment** when evaluation is run using a vectorized environment (VecEnv).
-
-This differs from:
-
-- `eval/monitor.csv` → logs evaluation episodes from a **single** environment  
-- `vecmonitor.csv` → logs **training** episodes from all parallel workers  
-
-`eval/vecmonitor.csv` therefore captures the **true performance** (deterministic evaluation) from **every worker**, making it valuable for studying:
-
-- evaluation variance across parallel environments  
-- stability of the trained policy  
-- performance consistency in deterministic evaluation  
-
----
-
-### 📌 Example (`eval/vecmonitor.csv`)
+### Example
 
 ```
 #{"t_start": 1762535568.8609567, "env_id": "None"}
 r,l,t
 53.642788,30,17.068829
-49.869637,28,17.084689
-121.98124,66,17.121799
-53.78096,30,17.138408
-122.553276,66,17.17468
-116.749214,64,17.210019
-53.661217,30,17.226932
+...
 ```
-
----
-
-### 🧩 Column Meaning
-
-| Column | Meaning |
-|--------|---------|
-| **r** | Episode return from *each evaluation worker* |
-| **l** | Episode length (steps) for that worker |
-| **t** | Wall-clock time in seconds since the beginning of training |
-
----
-
-### 📝 Why is `env_id` `"None"`?
-
-In vectorized environments:
-
-- The wrapper manages multiple underlying envs  
-- Gym Monitor reports `"env_id": "None"` because a single ID cannot represent all sub-envs  
-
-This is expected behavior.
-
----
-
-### 🎯 When to Use `eval/vecmonitor.csv`
-
-Use this file when you need to analyze:
-
-- evaluation variance across parallel environments  
-- stability of deterministic evaluation episodes  
-- consistency of the learned policy across workers  
-- per-environment evaluation behavior during large-scale experiments  
-
-📌 **For aggregated evaluation curves (e.g., mean eval reward vs timesteps),**  
-use:
-
-- `eval/evaluations.npz`  
-- or the `eval/mean_reward` column in `progress.csv`
-
-
 
 ---
 
 # 📈 7. TensorBoard Logs
 
 ## `events.out.tfevents.*`
-TensorBoard scalars.
 
-Usage:
+Contains logs for TensorBoard.
+
+Run with:
 
 ```
 tensorboard --logdir runs/
@@ -519,16 +300,9 @@ tensorboard --logdir runs/
 
 # 🧾 8. Summary Files
 
-## 🧾 `results.json` — Final Evaluation Summary
+## `results.json`
 
-`results.json` stores a compact summary of the **final evaluation performance** of a run.  
-It is useful for:
-
-- building comparison tables across runs / seeds / hyperparameters  
-- quickly checking “how good” a run is without loading all logs  
-- aggregating results in analysis scripts  
-
-### 📌 Example (`results.json`)
+### Example
 
 ```json
 {
@@ -537,24 +311,9 @@ It is useful for:
 }
 ```
 
-### 🧩 Field Meaning
+Used for:
 
-| Field          | Meaning                                                                 |
-|----------------|-------------------------------------------------------------------------|
-| **mean_reward** | Mean evaluation reward over multiple evaluation episodes                |
-| **std_reward**  | Standard deviation of evaluation reward across evaluation episodes      |
-
-Typically, these values are computed from the evaluation episodes run at the end of training  
-(e.g. using the best model or the final model, depending on the evaluation script).
-
-### 🎯 When to Use `results.json`
-
-- To build **summary tables** for the thesis / report  
-- To compare **different seeds** or **hyperparameter configurations**  
-- To rank runs by final evaluation performance
-
-It is a lightweight, script-friendly summary complementing the more detailed logs  
-in `progress.csv` and `eval/evaluations.npz`.
-
-Used for tables and comparisons.
+- Run comparison  
+- Summary tables  
+- Ranking seeds / hyperparameters  
 
