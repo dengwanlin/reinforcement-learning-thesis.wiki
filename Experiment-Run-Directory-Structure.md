@@ -156,20 +156,37 @@ Periodic checkpoints used for:
 
 ---
 
-# 📊 5. Training Logs
+## 📊 `progress.csv` — Aggregated Training Log (SB3 + Custom Runner)
 
-## `progress.csv`
-Aggregated training statistics:
+`progress.csv` contains aggregated training statistics recorded periodically during training.  
+These values are used to plot learning curves and analyze optimization behavior.
 
-- rollout reward  
-- eval reward  
-- episode lengths  
-- losses  
-- entropy  
-- explained variance  
-- learning rate  
-- fps  
-- time elapsed  
+Below is the full list of columns exactly as produced by this project:
+
+```
+| Column                   | Meaning                                                                 |
+|--------------------------|-------------------------------------------------------------------------|
+| train/n_updates          | Number of gradient updates performed so far                             |
+| train/std                | Action standard deviation (SDE exploration noise)                        |
+| rollout/ep_rew_mean      | Mean episode reward during training (stochastic policy)                  |
+| rollout/ep_len_mean      | Mean episode length during training                                      |
+| train/learning_rate      | Current learning rate                                                    |
+| time/iterations          | Training loop iteration counter                                          |
+| train/policy_loss        | Policy gradient loss                                                     |
+| time/time_elapsed        | Wall-clock time elapsed (seconds)                                        |
+| train/entropy_loss       | Policy entropy (exploration level)                                       |
+| time/fps                 | Training speed (frames per second)                                       |
+| time/total_timesteps     | Total environment steps (X-axis for learning curve)                      |
+| train/value_loss         | Value function (critic) loss                                             |
+| train/explained_variance | Quality of critic prediction (0 to 1, higher is better)                  |
+| eval/mean_ep_length      | Episode length during evaluation (deterministic policy)                  |
+| eval/mean_reward         | Reward during evaluation (deterministic policy)                          |
+```
+
+### 🧠 Notes
+
+- **rollout/ep_rew_mean** uses *stochastic policy* (training time, exploration enabled)  
+- **eval/mean_reward** uses *deterministic policy* (true performance measurement) 
 
 📌 Primary file for learning curves.
 
