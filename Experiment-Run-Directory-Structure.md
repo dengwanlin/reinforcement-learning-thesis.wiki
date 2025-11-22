@@ -397,6 +397,76 @@ Use this file when you want to:
 📌 For *aggregated* evaluation curves over time (timesteps vs eval reward),  
 prefer using `eval/evaluations.npz` or the `eval/mean_reward` column in `progress.csv`.
 
+## 📄 `eval/vecmonitor.csv` — Evaluation Logs for Vectorized Environments (VecEnv)
+
+`eval/vecmonitor.csv` records **episode-level evaluation results from each parallel environment** when evaluation is run using a vectorized environment (VecEnv).
+
+This differs from:
+
+- `eval/monitor.csv` → logs evaluation episodes from a **single** environment  
+- `vecmonitor.csv` → logs **training** episodes from all parallel workers  
+
+`eval/vecmonitor.csv` therefore captures the **true performance** (deterministic evaluation) from **every worker**, making it valuable for studying:
+
+- evaluation variance across parallel environments  
+- stability of the trained policy  
+- performance consistency in deterministic evaluation  
+
+---
+
+### 📌 Example (`eval/vecmonitor.csv`)
+
+```
+#{"t_start": 1762535568.8609567, "env_id": "None"}
+r,l,t
+53.642788,30,17.068829
+49.869637,28,17.084689
+121.98124,66,17.121799
+53.78096,30,17.138408
+122.553276,66,17.17468
+116.749214,64,17.210019
+53.661217,30,17.226932
+```
+
+---
+
+### 🧩 Column Meaning
+
+| Column | Meaning |
+|--------|---------|
+| **r** | Episode return from *each evaluation worker* |
+| **l** | Episode length (steps) for that worker |
+| **t** | Wall-clock time in seconds since the beginning of training |
+
+---
+
+### 📝 Why is `env_id` `"None"`?
+
+In vectorized environments:
+
+- The wrapper manages multiple underlying envs  
+- Gym Monitor reports `"env_id": "None"` because a single ID cannot represent all sub-envs  
+
+This is expected behavior.
+
+---
+
+### 🎯 When to Use `eval/vecmonitor.csv`
+
+Use this file when you need to analyze:
+
+- evaluation variance across parallel environments  
+- stability of deterministic evaluation episodes  
+- consistency of the learned policy across workers  
+- per-environment evaluation behavior during large-scale experiments  
+
+📌 **For aggregated evaluation curves (e.g., mean eval reward vs timesteps),**  
+use:
+
+- `eval/evaluations.npz`  
+- or the `eval/mean_reward` column in `progress.csv`
+
+
 
 ---
 
