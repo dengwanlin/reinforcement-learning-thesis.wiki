@@ -1,3 +1,6 @@
+Every training run produces a fully self-contained directory containing configuration, training logs, evaluation logs, checkpoints, model files, and TensorBoard traces.
+
+This design guarantees reproducibility and makes systematic analysis straightforward.
 Experiment Run Directory Structure
 
 Each training run is stored in the following structure:
