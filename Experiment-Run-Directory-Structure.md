@@ -485,14 +485,42 @@ tensorboard --logdir runs/
 
 # 🧾 8. Summary Files
 
-## `results.json`
-Final summary:
+## 🧾 `results.json` — Final Evaluation Summary
 
-- best eval reward  
-- last eval reward  
-- timesteps  
-- training time  
-- seed  
+`results.json` stores a compact summary of the **final evaluation performance** of a run.  
+It is useful for:
+
+- building comparison tables across runs / seeds / hyperparameters  
+- quickly checking “how good” a run is without loading all logs  
+- aggregating results in analysis scripts  
+
+### 📌 Example (`results.json`)
+
+```json
+{
+  "mean_reward": 983.6407470703125,
+  "std_reward": 400.6675720214844
+}
+```
+
+### 🧩 Field Meaning
+
+| Field          | Meaning                                                                 |
+|----------------|-------------------------------------------------------------------------|
+| **mean_reward** | Mean evaluation reward over multiple evaluation episodes                |
+| **std_reward**  | Standard deviation of evaluation reward across evaluation episodes      |
+
+Typically, these values are computed from the evaluation episodes run at the end of training  
+(e.g. using the best model or the final model, depending on the evaluation script).
+
+### 🎯 When to Use `results.json`
+
+- To build **summary tables** for the thesis / report  
+- To compare **different seeds** or **hyperparameter configurations**  
+- To rank runs by final evaluation performance
+
+It is a lightweight, script-friendly summary complementing the more detailed logs  
+in `progress.csv` and `eval/evaluations.npz`.
 
 Used for tables and comparisons.
 
