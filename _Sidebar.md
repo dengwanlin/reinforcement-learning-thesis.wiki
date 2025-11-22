@@ -30,4 +30,4 @@
 # 🔧 Configuration
 [Training Configuration](Training-Configuration)  
 [Evaluation Method](Evaluation-Method)
-[Experiment Run Directory Structure](Experiment Run Directory Structure)
+[Experiment Run Directory Structure](Experiment-Run-Directory-Structure)
