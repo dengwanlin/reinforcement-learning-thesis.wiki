@@ -55,19 +55,87 @@ This directory contains everything needed for:
 
 ## `config.yml`
 
-The central configuration file for the entire run.
+This file contains all configuration and hyperparameter information necessary to reproduce a run.  
+Below is a real example:
 
-Contains:
+```
+env_id: Hopper-v4
+algo: a2c
+seed: 0
+device: auto
+n_timesteps: 3000000
+normalize: false
+eval_freq: 20000
+eval_episodes: 10
+save_freq: 100000
+timestamp: '20251107_171248_728087'
+pid: 2961473
+runner: custom-sb3
 
-- env_id  
-- algo  
-- seed  
-- timestamp, pid  
-- n_timesteps, eval_freq, save_freq  
-- raw and parsed hyperparameters  
-- policy network architecture  
+hyperparams_raw:
+- learning_rate:7e-4
+- n_steps:128
+- gamma:0.99
+- gae_lambda:0.90
+- ent_coef:0.0
+- vf_coef:0.5
+- max_grad_norm:0.5
+- use_rms_prop:True
+- rms_prop_eps:1e-5
+- use_sde:True
+- sde_sample_freq:4
+- policy_kwargs:dict(net_arch=[256,256],ortho_init=True)
 
-📌 Ensures *full reproducibility*.
+hyperparams_parsed:
+  learning_rate: 0.0007
+  n_steps: 128
+  gamma: 0.99
+  gae_lambda: 0.9
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  use_rms_prop: true
+  rms_prop_eps: 1.0e-05
+  use_sde: true
+  sde_sample_freq: 4
+  policy_kwargs:
+    net_arch:
+    - 256
+    - 256
+    ortho_init: true
+```
+
+### 📌 Explanation
+
+`config.yml` records:
+
+- **Environment**  
+  - `env_id`: Hopper-v4  
+  - `normalize`: whether observation normalization is applied  
+
+- **Algorithm**  
+  - `algo`: a2c  
+  - `device`: CPU/GPU selection  
+
+- **Execution Metadata**  
+  - `seed`, `timestamp`, `pid`, `runner`  
+  - `n_timesteps`: total training time  
+  - `eval_freq`, `eval_episodes`  
+  - `save_freq`: checkpoint frequency  
+
+- **Hyperparameters**  
+  - `hyperparams_raw`: original raw inputs from command-line or queue  
+  - `hyperparams_parsed`: fully parsed values used by Stable-Baselines3  
+    (e.g., converting strings → dicts, applying correct types)
+
+### ✔ Why is this file important?
+
+- Ensures **full reproducibility** of experiments  
+- Enables **hyperparameter analysis** (single & interaction effects)  
+- Provides exact **training and evaluation configuration**  
+- Connects the run directory with the experiment queue system  
+
+
 
 ---
 
